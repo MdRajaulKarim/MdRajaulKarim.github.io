@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mdrajaulkarim.github.io/8085-Trainer-Kit-Simulator/sitemap.xml

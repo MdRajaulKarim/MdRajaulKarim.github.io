@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3b2559">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<title>Rajaul Karim · Free web apps: games, tools and an 8085 simulator</title>
+<meta name="description" content="Free web apps by Rajaul Karim: Dot Connect, Tic Tac Toe, Group Payment Tracker and an 8085 trainer kit simulator. Nothing to install.">
+<link rel="canonical" href="https://mdrajaulkarim.github.io/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rajaul Karim">
+<meta property="og:title" content="Rajaul Karim · Free web apps: games, tools and an 8085 simulator">
+<meta property="og:description" content="Dot Connect, Tic Tac Toe, Group Payment Tracker and an 8085 trainer kit simulator. Nothing to install.">
+<meta property="og:url" content="https://mdrajaulkarim.github.io/">
+<meta property="og:image" content="https://mdrajaulkarim.github.io/favicon.png">
+<meta name="twitter:card" content="summary">
+<!-- the site's name in Google: "name" here, the <title>, og:site_name and the <h1> should all start with the same name -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://mdrajaulkarim.github.io/#website",
+   "name": "Rajaul Karim",
+   "alternateName": ["MdRajaulKarim", "mdrajaulkarim.github.io"],
+   "url": "https://mdrajaulkarim.github.io/",
+   "inLanguage": "en",
+   "publisher": { "@id": "https://mdrajaulkarim.github.io/#person" }
+  },
+  {
+   "@type": "Person",
+   "@id": "https://mdrajaulkarim.github.io/#person",
+   "name": "Rajaul Karim",
+   "url": "https://mdrajaulkarim.github.io/",
+   "sameAs": ["https://github.com/MdRajaulKarim"]
+  }
+ ]
+}
+</script>
+<script>
+/* day or night: the choice made in the 8085 simulator counts here too, and the other way round */
+const THEME_KEY = "kit-theme", root = document.documentElement;
+const store = {
+  get() { try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem(THEME_KEY, v); } catch (e) { /* storage not allowed */ } },
+};
+const night = matchMedia("(prefers-color-scheme: dark)");
+root.dataset.theme = store.get() || (night.matches ? "dark" : "light");
+</script>
+<style>
+:root {                                     /* day theme: the simulator's colours */
+  color-scheme: light;
+  --ink: #232327; --muted: #50505a; --line: #c2c2ca; --accent: #4a2c6f;
+  --bg: #d2d2d8; --bg-glow: #e2e2e6; --shadow: rgba(30,20,50,.3);
+  --site: linear-gradient(120deg, #241638 0%, #3b2559 55%, #4a2c6f 100%);
+  --panel: #e8e8ec; --panel-2: #dfdfe4; --art: #d7d3e0; --field: #f2f2f5;
+  --primary-a: #5d3a8a; --primary-b: #4a2c6f;
+  --red: #c8202f; --p1: #5457d6; --p2: #d81b4a; --o: #bd5509; --m1: #1668b0; --m2: #c25a00; --m3: #8e34b8; --green: #1f7a45; --dots: #6d6680;
+  --glow: 124 77 255; --ease: cubic-bezier(.2,.8,.2,1);
+}
+[data-theme="dark"] {                       /* night theme */
+  color-scheme: dark;
+  --ink: #ece8f4; --muted: #a49db2; --line: #3a3347; --accent: #c7aef5;
+  --bg: #111015; --bg-glow: #221b31; --shadow: rgba(0,0,0,.55);
+  --site: linear-gradient(120deg, #120b1d 0%, #1f1433 55%, #2a1b42 100%);
+  --panel: #1b1823; --panel-2: #211d2a; --art: #262038; --field: #2b2633;
+  --primary-a: #7a55b3; --primary-b: #5e3e94;
+  --red: #ff6a70; --p1: #818cf8; --p2: #ff5c7c; --o: #fb923c; --m1: #58b0ff; --m2: #ffa23f; --m3: #d58bf7; --green: #7fd09a; --dots: #8d84a3;
+  --glow: 190 160 255;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: var(--ink); background: radial-gradient(900px 520px at 12% 0%, var(--bg-glow) 0%, transparent 62%), var(--bg); }
+.theming *, .theming body { transition: background-color .35s ease, border-color .35s ease, color .35s ease !important; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+header a:focus-visible, header button:focus-visible { outline-color: #ffd166; }
+h1, h2, h3, p { margin: 0; }
+.wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 clamp(14px, 3vw, 24px); }
+
+/* ---------- name bar ---------- */
+header { color: #fff; background: var(--site); box-shadow: 0 4px 12px -8px rgba(30,15,60,.6); }
+header .wrap { display: flex; align-items: center; gap: 14px; padding-top: 18px; padding-bottom: 20px; }
+header h1 { font-size: clamp(25px, 6.4vw, 36px); line-height: 1.15; letter-spacing: -.5px; }
+header p { margin-top: 3px; font-size: clamp(14px, 3.7vw, 16px); color: #d6c9ec; }
+.tools { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+.gh { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; background: rgba(255,255,255,.12); box-shadow: 0 0 0 1px rgba(255,255,255,.25);
+  transition: background-color .2s, box-shadow .2s, transform .2s; }
+.gh:hover { background: rgba(255,255,255,.22); box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 0 16px rgba(190,160,255,.75); transform: translateY(-1px); }
+.gh svg { width: 20px; height: 20px; fill: currentColor; }
+
+/* the simulator's day / night switch */
+.themesw { position: relative; flex: none; width: 56px; height: 28px; padding: 0; border: 0; border-radius: 999px; cursor: pointer; overflow: hidden;
+  background: linear-gradient(180deg, #8fd3ff, #3d9be9); box-shadow: inset 0 1px 3px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.28); -webkit-tap-highlight-color: transparent; }
+.sky { position: absolute; inset: 0; background: linear-gradient(180deg, #0b0d2e, #2a2766); opacity: 0; transition: opacity .45s ease; }
+.star { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; }
+.st1 { left: 9px; top: 7px; width: 3px; height: 3px; } .st2 { left: 19px; top: 15px; } .st3 { left: 12px; top: 19px; }
+.cloud { position: absolute; right: 7px; bottom: 7px; width: 15px; height: 6px; border-radius: 6px; background: #fff; transition: transform .45s ease, opacity .3s ease; }
+.cloud::before { content: ""; position: absolute; left: 3px; bottom: 2px; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.knob { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background-color: #ffd23f; box-shadow: inset 0 0 0 0 #f4f6ff, 0 0 9px rgba(255,210,63,.9);
+  transition: transform .5s cubic-bezier(.68,-.45,.27,1.45), background-color .4s ease, box-shadow .4s ease; }
+[data-theme="dark"] .sky { opacity: 1; }
+[data-theme="dark"] .cloud { opacity: 0; transform: translateX(14px); }
+[data-theme="dark"] .knob { transform: translateX(28px) rotate(-25deg); background-color: transparent; box-shadow: inset 7px -3px 0 0 #f4f6ff, 0 0 9px rgba(200,210,255,.35); }
+
+/* ---------- cards ---------- */
+main.wrap { flex: 1 0 auto; padding-top: clamp(16px, 3vw, 28px); padding-bottom: 20px; }
+.card { position: relative; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, var(--panel), var(--panel-2)); box-shadow: 0 10px 26px -18px var(--shadow);
+  transition: transform .25s var(--ease), box-shadow .25s, border-color .25s; }
+.card:hover, .card:focus-within { border-color: rgb(var(--glow) / .7); box-shadow: 0 16px 32px -18px var(--shadow), 0 0 22px rgb(var(--glow) / .28); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 16px; }        /* as many cards in a row as fit */
+.app { overflow: hidden; }
+.app:hover { transform: translateY(-3px); }
+.art { display: block; width: 100%; height: 150px; background: var(--art); border-bottom: 1px solid var(--line); }
+.app > div:last-child { padding: 12px 16px 16px; }
+.app h2 { font-size: 17.5px; line-height: 1.3; }
+.app h2 a { color: inherit; text-decoration: none; }
+.app h2 a::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }       /* the whole card opens the app */
+.app h2 a:focus-visible { outline: none; } .app h2 a:focus-visible::after { outline: 3px solid var(--accent); outline-offset: -3px; }
+.app:hover h2 { color: var(--accent); }
+.app p { margin-top: 4px; font-size: 14.5px; color: var(--muted); }
+
+.letters { display: grid; place-items: center; font-size: 46px; font-weight: 800; letter-spacing: 1px; color: var(--accent); }        /* a project without its own picture */
+
+/* The small pictures show a finished result. With the pointer on the card they play how it came about, with real moves and real sums.
+   Every part has its time --t:  .dr is drawn,  .in appears,  .tmp is there only for the time --d,  .go travels to its place. */
+.art text { fill: var(--ink); font-size: 10.5px; font-weight: 700; text-anchor: middle; }
+.art .num { font-size: 18px; font-weight: 800; }
+.p1 { --c: var(--p1); } .p2 { --c: var(--p2); } .po { --c: var(--o); } .owe { --c: var(--red); } .m1 { --c: var(--m1); } .m2 { --c: var(--m2); } .m3 { --c: var(--m3); } .owed { --c: var(--green); }
+.art .p1 text, .art .p2 text, .art .po text, .art text.owe, .art text.owed { fill: var(--c); }
+.dr, .ring { fill: none; stroke: var(--c); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.ring { stroke-width: 2; }
+.grid-l { fill: none; stroke: var(--dots); stroke-width: 2.5; stroke-linecap: round; } .faint { stroke-opacity: .22; stroke-width: 3; }
+.dot { fill: var(--dots); } .box { fill: var(--c); fill-opacity: .22; }
+.bill { fill: var(--field); stroke: var(--line); } .art .cash { fill: #e0a92e; } .art .go text { fill: #2c1d00; font-size: 9.5px; }
+.art .sm { font-size: 9px; font-weight: 600; fill: var(--muted); } .pay { stroke-width: 2.5; } .man { fill: var(--c); } .tagbg { fill: var(--art); }
+.tmp, .go { opacity: 0; }
+:is(.app:hover, .app:focus-within) .dr { animation: draw .32s ease-out var(--t) backwards; }
+:is(.app:hover, .app:focus-within) .in { animation: in .2s ease-out var(--t) backwards; }
+:is(.app:hover, .app:focus-within) .tmp { animation: stay var(--d) linear var(--t); }
+:is(.app:hover, .app:focus-within) .go { animation: go .62s ease-out var(--t); }
+@keyframes draw { 0% { opacity: 0; stroke-dasharray: 100; stroke-dashoffset: 100; } 1% { opacity: 1; } 100% { stroke-dasharray: 100; stroke-dashoffset: 0; } }
+@keyframes in { from { opacity: 0; } }
+@keyframes stay { from, to { opacity: 1; } }
+@keyframes go { from { opacity: 1; transform: translate(var(--x), var(--y)); } 60%, to { opacity: 1; transform: none; } }
+/* the 8085 kit with its real 28 keys: it asks for an address (Addr), the keys 8, 0, 8, 5 are pressed one
+   after another, and the address moves in from the right in the first four places, as on the real display */
+.art.kit text { fill: #1c1c20; font-size: 10.5px; font-weight: 800; text-anchor: middle; } .art.kit .fn text { font-size: 5.4px; }
+.led { stroke: #ff3b30; stroke-width: 2.7; } .led.off { stroke: #45100f; }
+.scr { opacity: 0; } .scr.end { opacity: 1; }
+.app:hover .scr, .app:focus-within .scr { animation: shown .48s linear calc(var(--n) * 480ms + 600ms); }
+.app:hover .scr.ask, .app:focus-within .scr.ask { animation: shown .6s linear; }
+.app:hover .scr.end, .app:focus-within .scr.end { animation: lit .5s ease-out 2.04s backwards; }
+.app:hover .key, .app:focus-within .key { animation: press .46s ease-out calc(var(--n) * 480ms + 470ms); }
+.app:hover .key.two, .app:focus-within .key.two { animation: press .46s ease-out 470ms, press .46s ease-out 1430ms; }
+@keyframes shown { 0% { opacity: 1; filter: drop-shadow(0 0 4px #ff3b30); } 60%, 100% { opacity: 1; filter: drop-shadow(0 0 0 #ff3b30); } }
+@keyframes lit { 0% { opacity: 0; } 1% { opacity: 1; filter: drop-shadow(0 0 4px #ff3b30); } 100% { filter: drop-shadow(0 0 0 #ff3b30); } }
+@keyframes press { 30%, 60% { transform: translateY(1.3px); filter: drop-shadow(0 0 3.5px #ffc53d); fill: #ffc53d; } }
+
+footer { padding: 6px 16px 24px; text-align: center; font-size: 12.5px; color: var(--muted); }
+
+@media (max-width: 560px) { .grid { gap: 12px; } .app { display: grid; grid-template-columns: 132px minmax(0, 1fr); } .art { height: 100%; min-height: 112px; border: 0; border-right: 1px solid var(--line); } }        /* phone: one card in a row, its picture on the left */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Rajaul Karim</h1>
+      <p>Free web apps. Nothing to install.</p>
+    </div>
+    <div class="tools">
+      <a class="gh" href="https://github.com/MdRajaulKarim" aria-label="My projects on GitHub" title="My projects on GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+      <button class="themesw" id="themesw" type="button" role="switch" aria-checked="false" aria-label="Night theme" title="Day / night">
+        <span class="sky" aria-hidden="true"><i class="star st1"></i><i class="star st2"></i><i class="star st3"></i></span>
+        <i class="cloud" aria-hidden="true"></i><span class="knob" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- The projects, oldest first. To add a new one: copy a whole <article> … </article>, paste it after the last one, and change its link, name and text.
+       For the picture, put two letters in place of the <svg> … </svg>, for example:  <div class="art letters">AB</div> -->
+  <div class="grid">
+    <article class="card app">
+      <svg class="art" viewBox="0 0 200 150" aria-hidden="true">
+        <path class="grid-l faint" d="M49 24h102M49 24v102M49 58h102M83 24v102M49 92h102M117 24v102M49 126h102M151 24v102"/>
+        <g class="p1"><g class="in" style="--t:2.82s"><rect class="box" x="86" y="61" width="28" height="28" rx="4"/><text x="100" y="79">P1</text></g><path class="dr" pathLength="100" style="--t:.3s" d="M83 58h34"/><path class="dr" pathLength="100" style="--t:1.4s" d="M151 24v34"/><path class="dr" pathLength="100" style="--t:2.5s" d="M117 58v34"/><path class="dr" pathLength="100" style="--t:3.05s" d="M49 126h34"/></g>
+        <g class="p2"><path class="dr" pathLength="100" style="--t:.85s" d="M83 58v34"/><path class="dr" pathLength="100" style="--t:1.95s" d="M83 92h34"/></g>
+        <g class="dot"><circle cx="49" cy="24" r="5"/><circle cx="83" cy="24" r="5"/><circle cx="117" cy="24" r="5"/><circle cx="151" cy="24" r="5"/><circle cx="49" cy="58" r="5"/><circle cx="83" cy="58" r="5"/><circle cx="117" cy="58" r="5"/><circle cx="151" cy="58" r="5"/><circle cx="49" cy="92" r="5"/><circle cx="83" cy="92" r="5"/><circle cx="117" cy="92" r="5"/><circle cx="151" cy="92" r="5"/><circle cx="49" cy="126" r="5"/><circle cx="83" cy="126" r="5"/><circle cx="117" cy="126" r="5"/><circle cx="151" cy="126" r="5"/></g>
+        <g class="p1"><rect class="ring tmp" style="--t:0s;--d:.62s" x="5" y="50" width="34" height="50" rx="8"/><rect class="ring tmp" style="--t:1.17s;--d:.55s" x="5" y="50" width="34" height="50" rx="8"/><rect class="ring tmp" style="--t:2.27s;--d:1.1s" x="5" y="50" width="34" height="50" rx="8"/><text x="22" y="68">P1</text><text class="num tmp" style="--t:0s;--d:2.82s" x="22" y="90">0</text><text class="num in" style="--t:2.82s" x="22" y="90">1</text></g>
+        <g class="p2"><rect class="ring tmp" style="--t:.62s;--d:.55s" x="161" y="50" width="34" height="50" rx="8"/><rect class="ring tmp" style="--t:1.72s;--d:.55s" x="161" y="50" width="34" height="50" rx="8"/><rect class="ring in" style="--t:3.37s" x="161" y="50" width="34" height="50" rx="8"/><text x="178" y="68">P2</text><text class="num" x="178" y="90">0</text></g>
+      </svg>
+      <div><h2><a href="https://mdrajaulkarim.github.io/Dot-and-Boxes/">Dot Connect</a></h2><p>The Dots and Boxes game for two players. Join the dots, close the boxes, and score more than your friend.</p></div>
+    </article>
+    <article class="card app">
+      <svg class="art" viewBox="0 0 200 150" aria-hidden="true">
+        <path class="grid-l" d="M83 24v102M117 24v102M49 58h102M49 92h102"/>
+        <g class="p1"><path class="dr" pathLength="100" style="--t:.3s" d="M58 33l16 16"/><path class="dr" pathLength="100" style="--t:.4s" d="M74 33l-16 16"/><path class="dr" pathLength="100" style="--t:1.2s" d="M92 67l16 16"/><path class="dr" pathLength="100" style="--t:1.3s" d="M108 67l-16 16"/><path class="dr" pathLength="100" style="--t:2.1s" d="M58 67l16 16"/><path class="dr" pathLength="100" style="--t:2.2s" d="M74 67l-16 16"/><path class="dr" pathLength="100" style="--t:3s" d="M58 101l16 16"/><path class="dr" pathLength="100" style="--t:3.1s" d="M74 101l-16 16"/><path class="dr" pathLength="100" style="--t:3.5s" d="M66 41v68"/></g>
+        <g class="po"><circle class="dr" pathLength="100" style="--t:.75s" cx="100" cy="41" r="9"/><circle class="dr" pathLength="100" style="--t:1.65s" cx="134" cy="109" r="9"/><circle class="dr" pathLength="100" style="--t:2.55s" cx="134" cy="75" r="9"/></g>
+        <g class="p1"><rect class="ring tmp" style="--t:0s;--d:.62s" x="5" y="50" width="34" height="50" rx="8"/><rect class="ring tmp" style="--t:1.07s;--d:.45s" x="5" y="50" width="34" height="50" rx="8"/><rect class="ring tmp" style="--t:1.97s;--d:.45s" x="5" y="50" width="34" height="50" rx="8"/><rect class="ring in" style="--t:2.87s" x="5" y="50" width="34" height="50" rx="8"/><text x="22" y="68">X</text><text class="num tmp" style="--t:0s;--d:3.5s" x="22" y="90">0</text><text class="num in" style="--t:3.5s" x="22" y="90">1</text></g>
+        <g class="po"><rect class="ring tmp" style="--t:.62s;--d:.45s" x="161" y="50" width="34" height="50" rx="8"/><rect class="ring tmp" style="--t:1.52s;--d:.45s" x="161" y="50" width="34" height="50" rx="8"/><rect class="ring tmp" style="--t:2.42s;--d:.45s" x="161" y="50" width="34" height="50" rx="8"/><text x="178" y="68">O</text><text class="num" x="178" y="90">0</text></g>
+      </svg>
+      <div><h2><a href="https://mdrajaulkarim.github.io/Tic-Tac-Toe/">Tic Tac Toe</a></h2><p>Play against the computer on easy, medium or hard, or against a friend on the same screen.</p></div>
+    </article>
+    <article class="card app">
+      <svg class="art" viewBox="10 0 180 150" aria-hidden="true">
+        <g class="m1"><circle class="man" cx="34" cy="50.5" r="7"/><path class="man" d="M21 72c0-8.5 6-13 13-13s13 4.5 13 13z"/></g><text x="34" y="84">Rajaul</text><g class="m2"><circle class="man" cx="100" cy="50.5" r="7"/><path class="man" d="M87 72c0-8.5 6-13 13-13s13 4.5 13 13z"/></g><text x="100" y="84">Mostu</text><g class="m3"><circle class="man" cx="166" cy="50.5" r="7"/><path class="man" d="M153 72c0-8.5 6-13 13-13s13 4.5 13 13z"/></g><text x="166" y="84">Priya</text>
+        <text class="sm tmp" style="--t:0s;--d:.6s" x="34" y="94.5">paid ₹0</text><text class="sm in" style="--t:.6s" x="34" y="94.5">paid ₹900</text><text class="sm tmp" style="--t:0s;--d:3.1s" x="100" y="94.5">paid ₹0</text><text class="sm in" style="--t:3.1s" x="100" y="94.5">paid ₹300</text><text class="sm" x="166" y="94.5">paid ₹0</text>
+        <g class="go" style="--t:.6s;--x:-66px;--y:20px"><rect class="cash" x="83" y="8" width="34" height="14" rx="7"/><text x="100" y="18.5">₹900</text></g><g class="go" style="--t:1.25s;--x:66px;--y:-20px"><rect class="cash" x="17" y="28" width="34" height="14" rx="7"/><text x="34" y="38.5">₹300</text></g><g class="go" style="--t:1.25s;--x:0px;--y:-20px"><rect class="cash" x="83" y="28" width="34" height="14" rx="7"/><text x="100" y="38.5">₹300</text></g><g class="go" style="--t:1.25s;--x:-66px;--y:-20px"><rect class="cash" x="149" y="28" width="34" height="14" rx="7"/><text x="166" y="38.5">₹300</text></g><g class="go" style="--t:3.1s;--x:0px;--y:20px"><rect class="cash" x="83" y="8" width="34" height="14" rx="7"/><text x="100" y="18.5">₹300</text></g><g class="go" style="--t:3.75s;--x:66px;--y:-20px"><rect class="cash" x="17" y="28" width="34" height="14" rx="7"/><text x="34" y="38.5">₹100</text></g><g class="go" style="--t:3.75s;--x:0px;--y:-20px"><rect class="cash" x="83" y="28" width="34" height="14" rx="7"/><text x="100" y="38.5">₹100</text></g><g class="go" style="--t:3.75s;--x:-66px;--y:-20px"><rect class="cash" x="149" y="28" width="34" height="14" rx="7"/><text x="166" y="38.5">₹100</text></g>
+        <g class="tmp" style="--t:.1s;--d:2.5s"><rect class="bill" x="28" y="5" width="144" height="20" rx="6"/><text x="100" y="19">Rajaul paid dinner ₹900</text></g><g class="tmp" style="--t:2.6s;--d:2.4s"><rect class="bill" x="28" y="5" width="144" height="20" rx="6"/><text x="100" y="19">Mostu paid taxi ₹300</text></g><g class="in" style="--t:5s"><rect class="bill" x="28" y="5" width="144" height="20" rx="6"/><text x="100" y="19">₹1,200 ÷ 3 = ₹400 each</text></g>
+        <text class="owed tmp" style="--t:1.8s;--d:2.5s" x="34" y="106">+₹600</text><text class="owe tmp" style="--t:1.8s;--d:2.5s" x="100" y="106">−₹300</text><text class="owe tmp" style="--t:1.8s;--d:2.5s" x="166" y="106">−₹300</text><text class="owed in" style="--t:4.3s" x="34" y="106">+₹500</text><text class="owe in" style="--t:4.3s" x="100" y="106">−₹100</text><text class="owe in" style="--t:4.3s" x="166" y="106">−₹400</text>
+        <g class="m3"><path class="dr pay" pathLength="100" style="--t:5.2s" d="M166 121H36m5-5-5 5 5 5"/></g><g class="in" style="--t:5.35s"><rect class="tagbg" x="83" y="114" width="34" height="14" rx="5"/><text x="100" y="125">₹400</text></g><g class="m2"><path class="dr pay" pathLength="100" style="--t:5.65s" d="M100 139.5H36m5-5-5 5 5 5"/></g><g class="in" style="--t:5.8s"><rect class="tagbg" x="50" y="132.5" width="34" height="14" rx="5"/><text x="67" y="143.5">₹100</text></g>
+      </svg>
+      <div><h2><a href="https://mdrajaulkarim.github.io/Group-Payment-Traker/">Group Payment Tracker</a></h2><p>Splits shared expenses fairly, even when someone joins late, and shows who owes whom. No login.</p></div>
+    </article>
+    <article class="card app">
+      <svg class="art kit" viewBox="30 0 176 150" aria-hidden="true">
+        <defs><g id="k"><rect x="44" y="56.6" width="19.6" height="17.6" rx="3.6" fill="#7a0c1b"/><rect x="44" y="55" width="19.6" height="17.4" rx="3.6" fill="#cf2138"/><rect x="45.9" y="56.4" width="15.8" height="13.4" rx="2.4"/></g></defs>
+        <rect x="34" y="3" width="168" height="144" rx="8" fill="#c18a4a"/><rect x="39" y="8" width="158" height="134" rx="4" fill="#1c6b3b"/>
+        <rect x="42.5" y="11.5" width="151" height="34.5" rx="4" fill="#1a0404" stroke="#26262b" stroke-width="2"/>
+        <path class="led off" d="M47.5 18h11v21h-11zM47.5 28.5h11M65.8 18h11v21h-11zM65.8 28.5h11M84.1 18h11v21h-11zM84.1 28.5h11M102.4 18h11v21h-11zM102.4 28.5h11M120.7 18h11v21h-11zM120.7 28.5h11M139 18h11v21h-11zM139 28.5h11M157.3 18h11v21h-11zM157.3 28.5h11M175.6 18h11v21h-11zM175.6 28.5h11"/>
+        <path class="led scr ask" d="M47.5 39V18h11v21M47.5 28.5h11M76.8 18v21h-11v-10.5h11M95.1 18v21h-11v-10.5h11M102.4 39v-10.5h11"/><path class="led scr" style="--n:0" d="M102.4 18h11v21h-11zM102.4 28.5h11M117 39h.01"/><path class="led scr" style="--n:1" d="M84.1 18h11v21h-11zM84.1 28.5h11M102.4 18h11v21h-11zM117 39h.01"/><path class="led scr" style="--n:2" d="M65.8 18h11v21h-11zM65.8 28.5h11M84.1 18h11v21h-11zM102.4 18h11v21h-11zM102.4 28.5h11M117 39h.01"/><path class="led scr end" d="M47.5 18h11v21h-11zM47.5 28.5h11M65.8 18h11v21h-11zM84.1 18h11v21h-11zM84.1 28.5h11M113.4 18h-11v10.5h11v10.5h-11M117 39h.01"/>
+        <g fill="#f6f3ec"><use href="#k" x="0" y="0"/><use href="#k" x="21.4" y="0"/><use href="#k" x="42.8" y="0"/><use href="#k" x="64.2" y="0"/><use href="#k" x="85.6" y="0"/><use href="#k" x="107" y="0"/><use href="#k" x="128.4" y="0"/>
+          <use href="#k" x="0" y="21.2"/><use href="#k" x="21.4" y="21.2"/><use href="#k" x="42.8" y="21.2"/><use href="#k" x="85.6" y="21.2"/><use href="#k" x="107" y="21.2"/><use href="#k" x="128.4" y="21.2"/>
+          <use href="#k" x="0" y="42.4"/><use href="#k" x="21.4" y="42.4"/><use href="#k" x="42.8" y="42.4"/><use href="#k" x="64.2" y="42.4"/><use href="#k" x="107" y="42.4"/><use href="#k" x="128.4" y="42.4"/>
+          <use href="#k" x="0" y="63.6"/><use href="#k" x="21.4" y="63.6"/><use href="#k" x="42.8" y="63.6"/><use href="#k" x="85.6" y="63.6"/><use href="#k" x="107" y="63.6"/><use href="#k" x="128.4" y="63.6"/>
+          <g class="fn"><text x="53.8" y="65.4">RST</text><text x="75.2" y="65.4">ESC</text><text x="96.6" y="65.4">SUB</text><text x="53.8" y="86.6">SI/P</text><text x="75.2" y="86.6" textLength="14.4" lengthAdjust="spacingAndGlyphs">COMP</text><text x="96.6" y="86.6">MOV</text><text x="53.8" y="107.8">SO/P</text><text x="75.2" y="107.8">USER</text><text x="96.6" y="107.8">USER</text><text x="53.8" y="129">PREV</text><text x="75.2" y="129" textLength="14.4" lengthAdjust="spacingAndGlyphs">ENTER</text><text x="96.6" y="129">EXE</text></g>
+          <text x="118" y="67.2">C</text><text x="139.4" y="67.2">D</text><text x="160.8" y="67.2">E</text><text x="182.2" y="67.2">F</text><text x="139.4" y="88.4">9</text><text x="160.8" y="88.4">A</text><text x="182.2" y="88.4">B</text><text x="118" y="109.6">4</text><text x="160.8" y="109.6">6</text><text x="182.2" y="109.6">7</text><text x="139.4" y="130.8">1</text><text x="160.8" y="130.8">2</text><text x="182.2" y="130.8">3</text>
+          <g class="key two"><use href="#k" x="64.2" y="21.2"/><text x="118" y="88.4">8</text></g><g class="key" style="--n:3"><use href="#k" x="85.6" y="42.4"/><text x="139.4" y="109.6">5</text></g><g class="key" style="--n:1"><use href="#k" x="64.2" y="63.6"/><text x="118" y="130.8">0</text></g></g>
+      </svg>
+      <div><h2><a href="https://mdrajaulkarim.github.io/8085-Trainer-Kit-Simulator/">8085 Trainer Kit Simulator</a></h2><p>The lab trainer kit in your browser. Key in hex codes or write assembly, run it, and see the registers and memory.</p></div>
+    </article>
+  </div>
+</main>
+
+<footer>© 2026 All copyright belongs to IndiProtoHub LLP</footer>
+
+<script>
+const sw = document.getElementById("themesw");
+function setTheme(theme, save) {
+  if (save) { root.classList.add("theming"); setTimeout(() => root.classList.remove("theming"), 450); store.set(theme); }
+  root.dataset.theme = theme;
+  sw.setAttribute("aria-checked", theme === "dark");
+}
+sw.addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark", true));
+night.addEventListener("change", e => { if (!store.get()) setTheme(e.matches ? "dark" : "light"); });       // until a choice is made, follow the device
+addEventListener("pageshow", () => setTheme(store.get() || root.dataset.theme));                            // back from the simulator: its choice may have changed
+setTheme(root.dataset.theme);
+</script>
+</body>
+</html>
