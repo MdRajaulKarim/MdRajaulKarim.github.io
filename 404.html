@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3b2559">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<title>Page not found · Rajaul Karim</title>
+<!-- GitHub shows this page for every address that does not exist. Capital and small letters count in an address: if it is one of the
+     apps written in other letters, the visitor goes on to the right one. Otherwise the apps are listed.
+     The apps are read from the home page, so this file needs no change when a new app is added there. -->
+<script>
+const root = document.documentElement, show = () => root.classList.remove("wait");
+let theme = null; try { theme = localStorage.getItem("kit-theme"); } catch (e) { /* storage not allowed */ }
+root.dataset.theme = theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");        // the same day / night choice as on the home page
+root.classList.add("wait"); setTimeout(show, 2500);        // the text waits until it is clear whether there is a right address
+</script>
+<style>
+:root {                                     /* day theme: the home page's colours */
+  color-scheme: light;
+  --ink: #232327; --muted: #50505a; --line: #c2c2ca; --accent: #4a2c6f; --bg: #d2d2d8; --bg-glow: #e2e2e6; --shadow: rgba(30,20,50,.3);
+  --site: linear-gradient(120deg, #241638 0%, #3b2559 55%, #4a2c6f 100%); --panel: #e8e8ec; --panel-2: #dfdfe4; --field: #f2f2f5; --glow: 124 77 255;
+}
+[data-theme="dark"] {                       /* night theme */
+  color-scheme: dark;
+  --ink: #ece8f4; --muted: #a49db2; --line: #3a3347; --accent: #c7aef5; --bg: #111015; --bg-glow: #221b31; --shadow: rgba(0,0,0,.55);
+  --site: linear-gradient(120deg, #120b1d 0%, #1f1433 55%, #2a1b42 100%); --panel: #1b1823; --panel-2: #211d2a; --field: #2b2633; --glow: 190 160 255;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; font: 16px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: var(--ink); background: radial-gradient(900px 520px at 12% 0%, var(--bg-glow) 0%, transparent 62%), var(--bg); }
+h1, p, ul { margin: 0; padding: 0; }
+a { color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; } header a:focus-visible { outline-color: #ffd166; }
+header { background: var(--site); box-shadow: 0 4px 12px -8px rgba(30,15,60,.6); }
+header div { max-width: 1180px; margin: 0 auto; padding: 18px clamp(14px, 3vw, 24px) 20px; }
+header a { color: #fff; font-size: clamp(25px, 6.4vw, 36px); font-weight: 700; line-height: 1.15; letter-spacing: -.5px; text-decoration: none; }
+main { width: calc(100% - 28px); max-width: 460px; margin: auto; padding: 22px 24px 24px; border: 1px solid var(--line); border-radius: 16px;
+  background: linear-gradient(180deg, var(--panel), var(--panel-2)); box-shadow: 0 10px 26px -18px var(--shadow); }
+.wait main { visibility: hidden; }
+h1 { font-size: 24px; line-height: 1.3; }
+p { margin-top: 4px; color: var(--muted); }
+ul { display: grid; gap: 10px; margin: 16px 0; list-style: none; }
+ul:empty { margin: 6px 0; }
+li a { display: block; padding: 11px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); font-weight: 600; text-decoration: none;
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, border-color .25s; }
+li a:hover, li a:focus-visible { transform: translateY(-2px); border-color: rgb(var(--glow) / .7); box-shadow: 0 0 22px rgb(var(--glow) / .28); }
+footer { padding: 18px 16px 24px; text-align: center; font-size: 12.5px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { li a { transition: none; } }
+</style>
+</head>
+<body>
+<header><div><a href="/">Rajaul Karim</a></div></header>
+
+<main>
+  <h1 id="title">Page not found</h1>
+  <p id="say">There is no page at this address.</p>
+  <ul id="apps"></ul>
+  <a href="/">Go to the home page</a>
+</main>
+
+<footer>© 2026 All copyright belongs to IndiProtoHub LLP</footer>
+
+<script>
+fetch("/").then(answer => answer.text()).then(text => {
+  const cards = [...new DOMParser().parseFromString(text, "text/html").querySelectorAll(".app h2 a")];
+  if (!cards.length) throw new Error("no app found on the home page");
+  const [, first, ...rest] = location.pathname.split("/"), typed = decodeURIComponent(first).toLowerCase();
+  const folder = a => a.host === location.host ? a.pathname.split("/")[1] : "";                         // an app on another site has no folder here
+  const right = cards.find(a => typed && folder(a).toLowerCase() === typed);
+  if (right && folder(right) !== first) {                                                               // the right app in other letters: go there, with the rest of the address
+    document.getElementById("title").textContent = "Opening " + right.textContent;
+    document.getElementById("say").textContent = "Capital and small letters count in an address. The right one is opening now.";
+    location.replace(right.href.replace(/\/?$/, "/") + rest.join("/") + location.search + location.hash);
+    return;
+  }
+  document.getElementById("say").textContent = "There is no page at this address. These are the apps:";
+  for (const a of cards) {
+    const item = document.createElement("li"), link = document.createElement("a");
+    link.href = a.href; link.textContent = a.textContent; item.append(link); document.getElementById("apps").append(item);
+  }
+  show();
+}).catch(show);                                                                                         // no connection or no app found: the link to the home page is there
+</script>
+</body>
+</html>

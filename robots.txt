@@ -1,4 +1,6 @@
+# the picture belongs only on the home page: search engines must not copy it into their image search
 User-agent: *
+Disallow: /rajaul-karim.jpg
 Allow: /
 
 Sitemap: https://mdrajaulkarim.github.io/8085-Trainer-Kit-Simulator/sitemap.xml
